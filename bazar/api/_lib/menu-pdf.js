@@ -1,6 +1,5 @@
 // Draws the product menu as a real PDF file (A4). Used by /menu.pdf.
 const path = require('path');
-const PDFDocument = require('pdfkit');
 const sharp = require('sharp');
 
 const MM = 72 / 25.4, W = 210 * MM, H = 297 * MM, M = 12 * MM, GAP = 3.5 * MM, COLS = 4;
@@ -30,6 +29,8 @@ async function photo(url) {
 }
 
 async function menuPdf(catalog) {
+  // import(), not require(): part of pdfkit is an ES module, and Vercel refuses to require() those.
+  const { default: PDFDocument } = await import('pdfkit');
   const { categories, products, display } = catalog;
   const photos = new Map(await Promise.all(products.map(async p => [p.id, await photo(p.images[0])])));
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
