@@ -28,6 +28,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/menu.pdf",
+      "destination": "/api/menu"
     }
   ],
   "functions": {
@@ -36,6 +40,10 @@
     },
     "api/admin.js": {
       "includeFiles": "api/_seed/**"
+    },
+    "api/menu.js": {
+      "includeFiles": "{api/_fonts/**,assets/brand/wordmark-light.png}",
+      "maxDuration": 30
     }
   },
   "headers": [

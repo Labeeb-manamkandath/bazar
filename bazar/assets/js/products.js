@@ -54,6 +54,7 @@
     $('qClear').hidden = !state.q;
     $('sort').value = state.sort;
     $('filter').value = state.popular ? 'popular' : state.cat ? 'cat:' + state.cat : 'all';
+    $('menuGet').hidden = !!(state.cat || state.popular);   // the menu has every product, so it sits on All Products
     $('catStrip').querySelectorAll('.cat-tile').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat && !(state.popular && !state.cat))));
     if (!catalog.products.length) {
       $('grid').innerHTML = B.emptyProducts({ title: 'The shelves are being stocked', text: 'New products are being added. Message us on WhatsApp to ask what is available.' }, false);
@@ -65,6 +66,32 @@
   }
 
   function update() { writeUrl(); render(); }
+
+  // Product menu (PDF): download it, or share its link. /menu.pdf is always made from the current products.
+  (function menu() {
+    const url = location.origin + '/menu.pdf', text = 'Bazar product menu with prices';
+    const btn = $('menuShare'), pop = $('menuPop'), copy = $('menuCopy');
+    const show = on => { pop.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
+    $('menuWa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ': ' + url);
+    btn.addEventListener('click', async () => {
+      // Phones open their own share sheet (WhatsApp, Messages…). Computers get the small box.
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ title: 'Bazar product menu', text, url }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      show(pop.hidden);
+    });
+    copy.addEventListener('click', async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(url); }
+      catch { const i = document.createElement('input'); i.value = url; document.body.appendChild(i); i.select(); ok = document.execCommand('copy'); i.remove(); }
+      if (!ok) { prompt('Copy this link:', url); return; }
+      copy.textContent = 'Link copied'; $('menuMsg').textContent = 'Link copied';
+      setTimeout(() => { copy.textContent = 'Copy link'; $('menuMsg').textContent = ''; }, 2000);
+    });
+    document.addEventListener('click', e => { if (!pop.hidden && !$('menuGet').contains(e.target)) show(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btn.focus(); } });
+  })();
 
   B.boot({ active: 'products' }).then(c => {
     catalog = c; readUrl();

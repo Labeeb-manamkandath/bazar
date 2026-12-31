@@ -454,3 +454,11 @@ button.cat-tile{font:inherit;cursor:pointer}
 .p-ml{font-size:.9rem;font-weight:500;line-height:1.35;opacity:.78;margin-top:-1px}
 .pd-ml{font-size:clamp(1.05rem,2.2vw,1.3rem);font-weight:600;opacity:.8;margin:6px 0 2px}
 @media (max-width:640px){.p-ml{font-size:.8rem}}
+
+/* Product menu buttons on All Products */
+.menu-get{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;max-width:420px}
+.menu-get[hidden],.menu-pop[hidden]{display:none}
+.menu-get .btn{min-height:46px;padding:0 20px;font-size:.95rem}
+.menu-pop{display:flex;gap:8px;flex:1 1 100%;background:#fff;border-radius:18px;padding:10px}
+.menu-pop .btn{flex:1 1 0;padding:0 12px;white-space:nowrap}
+@media (max-width:520px){.menu-get{margin-top:14px;gap:8px}.menu-get>.btn{flex:1 1 0;padding:0 10px;font-size:.9rem;gap:7px;white-space:nowrap}.menu-get>.btn svg{width:18px;height:18px}}

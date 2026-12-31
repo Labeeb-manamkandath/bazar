@@ -3,18 +3,19 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const PORT = process.env.PORT || 8790;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.json': 'application/json' };
-const handlers = { '/api/admin': require('../api/admin'), '/api/public': require('../api/public'), '/api/sitemap': require('../api/sitemap'), '/api/product-page': require('../api/product-page') };
+const handlers = { '/api/admin': require('../api/admin'), '/api/public': require('../api/public'), '/api/sitemap': require('../api/sitemap'), '/api/product-page': require('../api/product-page'), '/api/menu': require('../api/menu') };
 const rewrites = [
   [/^\/products\/([^/]+)$/, m => '/api/product-page?slug=' + m[1]],
   [/^\/category\/[^/]+$/, () => '/products.html'],
   [/^\/(delivery|refund)-policy$/, () => '/policy.html'],
   [/^\/admin$/, () => '/admin/index.html'],
   [/^\/sitemap\.xml$/, () => '/api/sitemap'],
+  [/^\/menu\.pdf(?=$)/, () => '/api/menu'],
 ];
 http.createServer((req, res) => {
   let url = req.url;
   const p0 = url.split('?')[0];
-  for (const [re, f] of rewrites) { const m = re.exec(p0); if (m) { url = f(m); break; } }
+  for (const [re, f] of rewrites) { const m = re.exec(p0); if (m) { url = f(m); const qs = req.url.split('?')[1]; if (qs) url += (url.includes('?') ? '&' : '?') + qs; break; } }
   const u = new URL(url, 'http://x');
   if (handlers[u.pathname]) {
     req.query = Object.fromEntries(u.searchParams);
