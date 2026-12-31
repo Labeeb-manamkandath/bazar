@@ -89,6 +89,41 @@
       copy.textContent = 'Link copied'; $('menuMsg').textContent = 'Link copied';
       setTimeout(() => { copy.textContent = 'Copy link'; $('menuMsg').textContent = ''; }, 2000);
     });
+    // Download on phones. iPhone and iPad: the system sheet, which has "Save to Files" (a plain download there
+    // depends on the browser, and some only offer Google Drive). Android: the system "save where?" screen.
+    // Computers, and phones without these, keep the plain download link.
+    const dl = $('menuDl'), dlText = dl.querySelector('span'), NAME = 'Bazar-Menu.pdf';
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const android = /Android/.test(navigator.userAgent);
+    const canSheet = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(['x'], NAME, { type: 'application/pdf' })] }); } catch { return false; } };
+    const how = ios && canSheet() ? 'sheet' : android && window.showSaveFilePicker ? 'picker' : '';
+    let file = null, busy = false;
+    const label = t => { dlText.textContent = t; $('menuMsg').textContent = t === 'Download menu' ? '' : t; };
+    const plain = () => { file = null; label('Download menu'); location.href = dl.href; };
+    if (how) dl.addEventListener('click', async e => {
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      try {
+        if (!file) {
+          label('Preparing…');
+          const r = await fetch('/menu.pdf');
+          if (!r.ok) throw new Error('menu ' + r.status);
+          file = new File([await r.blob()], NAME, { type: 'application/pdf' });
+        }
+        if (how === 'sheet') await navigator.share({ files: [file] });   // the file alone: extra text hides "Save to Files"
+        else {
+          const h = await window.showSaveFilePicker({ suggestedName: NAME, types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] });
+          const w = await h.createWritable(); await w.write(file); await w.close();
+        }
+        file = null;
+        if (how === 'picker') { label('Saved'); setTimeout(() => label('Download menu'), 2000); } else label('Download menu');
+      } catch (err) {
+        if (err.name === 'AbortError') { file = null; label('Download menu'); }               // closed without saving
+        else if (file && /NotAllowedError|SecurityError/.test(err.name) && dlText.textContent === 'Preparing…') label('Save to Files');   // slow connection: the phone wants a fresh tap
+        else plain();
+      } finally { busy = false; }
+    });
     document.addEventListener('click', e => { if (!pop.hidden && !$('menuGet').contains(e.target)) show(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btn.focus(); } });
   })();
