@@ -61,8 +61,11 @@ async function menuPdf(catalog) {
   // Name lines for a product, following Admin → Products → "Names in the downloaded menu".
   const names = p => {
     const mode = display.menu_names, inner = CW - 2 * PAD, ml = p.name_ml;
-    const big = s => wrap(s, 7, 12, inner).map(t => ({ t, w: 7, s: 12, h: 16, c: C.ink }));
-    const small = s => wrap(s, 5, 9, inner).map(t => ({ t, w: 5, s: 9, h: 12, c: C.soft }));
+    // A single word too long for the box makes that name a little smaller, so it never runs past the edge.
+    const fit = (s, w, size) => Math.min(size, size * inner / Math.max(1, ...String(s).trim().split(/\s+/).map(t => width(t, w, size))) * .99);
+    const lines = (s, w, size, h, c) => { const z = fit(s, w, size); return wrap(s, w, z, inner).map(t => ({ t, w, s: z, h, c })); };
+    const big = s => lines(s, 7, 12, 16, C.ink);
+    const small = s => lines(s, 5, 9, 12, C.soft);
     if (mode === 'en' || !ml) return big(p.name);
     if (mode === 'mlonly') return big(ml);
     return mode === 'both' ? [...big(p.name), ...small(ml)] : [...big(ml), ...small(p.name)];
